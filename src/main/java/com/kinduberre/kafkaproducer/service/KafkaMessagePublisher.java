@@ -1,5 +1,6 @@
 package com.kinduberre.kafkaproducer.service;
 
+import com.kinduberre.dto.Customer;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
@@ -16,7 +17,7 @@ public class KafkaMessagePublisher {
     }
 
     public void publish(String message) {
-        CompletableFuture<SendResult<String, Object>> future = template.send("kindu-demo", message);
+        CompletableFuture<SendResult<String, Object>> future = template.send("kindu-topic-1", message);
         future.whenComplete((result, ex) -> {
             if (ex != null) {
                 System.err.println("Failed to send message: " + ex.getMessage());
@@ -25,4 +26,18 @@ public class KafkaMessagePublisher {
             }
         });
     }
-}
+
+    public void publishEvent(Customer customer) {
+        try{
+        CompletableFuture<SendResult<String, Object>> future = template.send("kindu-topic-2", customer);
+        future.whenComplete((result, ex) -> {
+            if (ex != null) {
+                System.err.println("Failed to send event: " + ex.getMessage());
+            } else {
+                System.out.println("Event sent successfully: Offset[" + result.getRecordMetadata().offset()+"] Event[" + customer + "]");
+            }
+        });
+    } catch(Exception e){
+        System.err.println("Exception in publishEvent: " + e.getMessage());
+    }
+}}
